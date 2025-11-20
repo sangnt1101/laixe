@@ -7,4 +7,4 @@ export const Config = {
   URL_TIME_TEST: 'https://trungtamhaan.com/khoa-thi',
   VERSION_APP_IOS: '1.3',
   VERSION_APP_ANDROID: '2.3',
-}
+};

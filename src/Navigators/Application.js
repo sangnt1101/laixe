@@ -1,16 +1,17 @@
 import React, {useEffect, useState} from 'react';
 import {createStackNavigator} from '@react-navigation/stack';
 import {StartupScreen} from '@/Containers';
-import {useSelector, useDispatch} from 'react-redux';
+import {useDispatch, useSelector} from 'react-redux';
 import {NavigationContainer} from '@react-navigation/native';
 import {navigationRef} from '@/Navigators/Root';
-import {SafeAreaView, StatusBar, View, Alert} from 'react-native';
+import {StatusBar, View} from 'react-native';
 import {useTheme} from '../Theme';
 import FullSpinner from '../Components/FullSpinner';
 import SQLite from 'react-native-sqlite-storage';
 import messaging from '@react-native-firebase/messaging';
 import {fnAlert} from '@/Utils/common-utils';
 import {LocaleConfig} from 'react-native-calendars';
+import {increaseNotificationUnread} from '@/Store/Setting/Setting';
 
 SQLite.enablePromise(true);
 
@@ -20,7 +21,7 @@ let MainNavigator;
 let NotAuthNavigator;
 
 //calendar
-LocaleConfig.locales['vi'] = {
+LocaleConfig.locales.vi = {
   // formatAccessibilityLabel: "dddd d 'of' MMMM 'of' yyyy",
   monthNames: [
     'Tháng 1',
@@ -133,7 +134,8 @@ const ApplicationNavigator = () => {
         <StatusBar
           translucent
           backgroundColor="transparent"
-          barStyle={'light-content'}></StatusBar>
+          barStyle={'light-content'}
+        />
         <Stack.Navigator headerMode={'none'}>
           <Stack.Screen name="Startup" component={StartupScreen} />
           {isApplicationLoaded && MainNavigator != null && (
@@ -156,7 +158,7 @@ const ApplicationNavigator = () => {
           )}
         </Stack.Navigator>
       </NavigationContainer>
-      <FullSpinner isLoading={isLoading}></FullSpinner>
+      <FullSpinner isLoading={isLoading} />
     </View>
   );
 };

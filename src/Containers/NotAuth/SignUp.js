@@ -1,105 +1,103 @@
-import { useTheme } from '@/Theme'
-import React, { useEffect, useState } from 'react'
+import {useTheme} from '@/Theme';
+import React, {useState} from 'react';
 import {
-  Text,
-  TouchableOpacity,
-  View,
-  TextInput,
-  StyleSheet,
-  StatusBar,
   Image,
   Keyboard,
+  StatusBar,
+  Text,
+  TextInput,
+  TouchableOpacity,
   TouchableWithoutFeedback,
-} from 'react-native'
-import { useDispatch, useSelector } from 'react-redux'
-import { CheckBox } from 'react-native-elements'
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons'
-import i18n from '../../Translations'
-import { back, navigate } from '@/Navigators/Root'
-import SignUpStyle from './styles/SignUpStyle'
-import { fnAlert, mobilevalidate } from '@/Utils/common-utils'
-import { setLoading } from '@/Store/Common/Common'
-import { API } from '@/Services/APICommon'
+  View,
+} from 'react-native';
+import {useDispatch} from 'react-redux';
+import {CheckBox} from 'react-native-elements';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import i18n from '../../Translations';
+import {back, navigate} from '@/Navigators/Root';
+import SignUpStyle from './styles/SignUpStyle';
+import {fnAlert, mobilevalidate} from '@/Utils/common-utils';
+import {setLoading} from '@/Store/Common/Common';
+import {API} from '@/Services/APICommon';
 
-const SignUp = ({ route }) => {
-  const dispatch = useDispatch()
-  const { Common, Fonts, Gutters, Layout, Images, NavigationTheme } = useTheme()
-  const { colors } = NavigationTheme
-  const styles = SignUpStyle({ Fonts, Gutters, Layout, colors })
-  const [learnCar, setLearnCar] = useState(true)
-  const [phone, setPhone] = useState('')
-  const [password, setPassword] = useState('')
-  const [rePassword, setRePassword] = useState('')
+const SignUp = ({route}) => {
+  const dispatch = useDispatch();
+  const {Common, Fonts, Gutters, Layout, Images, NavigationTheme} = useTheme();
+  const {colors} = NavigationTheme;
+  const styles = SignUpStyle({Fonts, Gutters, Layout, colors});
+  const [learnCar, setLearnCar] = useState(true);
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [rePassword, setRePassword] = useState('');
 
   const gotoSignIn = () => {
     if (route.params && route.params.parentScreen == 'signin') {
-      back()
+      back();
     } else {
-      navigate('SignIn')
+      navigate('SignIn');
     }
-  }
+  };
 
   async function validateInput() {
-    Keyboard.dismiss()
+    Keyboard.dismiss();
     if (phone.trim() === '') {
-      fnAlert(i18n.t('signUpText.phone_is_empty'))
-      return
+      fnAlert(i18n.t('signUpText.phone_is_empty'));
+      return;
     }
     if (!mobilevalidate(phone)) {
-      fnAlert('Số điện thoại không đúng định dạng')
-      return
+      fnAlert('Số điện thoại không đúng định dạng');
+      return;
     }
     if (password.trim() == '') {
-      fnAlert(i18n.t('userInfo.password_empty'))
-      return
+      fnAlert(i18n.t('userInfo.password_empty'));
+      return;
     }
     if (rePassword.trim() === '') {
-      fnAlert(i18n.t('userInfo.re_password_empty'))
-      return
+      fnAlert(i18n.t('userInfo.re_password_empty'));
+      return;
     }
     if (rePassword !== password) {
-      fnAlert(i18n.t('signUpText.password_not_match'))
-      return
+      fnAlert(i18n.t('signUpText.password_not_match'));
+      return;
     }
 
-    signUpAction()
+    signUpAction();
   }
 
   const signUpAction = async () => {
-    dispatch(setLoading.action({ isLoading: true }))
+    dispatch(setLoading.action({isLoading: true}));
 
     const params = {
       phone: phone,
       password: password,
       password_confirmation: rePassword,
       type: learnCar ? 1 : 2,
-    }
+    };
     // console.log(params)
     await API.register(params)
-      .then((res) => {
+      .then(res => {
         // console.log(res.data)
         if (res && res.data && res.data.status) {
           fnAlert(i18n.t('signUpText.signup_success'), () => {
-            back()
-          })
+            back();
+          });
         } else {
-          fnAlert(res.data.message)
+          fnAlert(res.data.message);
         }
       })
-      .catch((error) => {
+      .catch(error => {
         // console.log()
-        fnAlert(t('unknownError'))
-      })
+        fnAlert(t('unknownError'));
+      });
 
-    dispatch(setLoading.action({ isLoading: false }))
-  }
+    dispatch(setLoading.action({isLoading: false}));
+  };
 
   return (
     <TouchableWithoutFeedback
       onPress={() => {
-        Keyboard.dismiss()
-      }}
-    >
+        Keyboard.dismiss();
+      }}>
       <View style={[styles.container]}>
         <StatusBar
           barStyle="default"
@@ -110,19 +108,18 @@ const SignUp = ({ route }) => {
           <Image
             style={styles.backgroundImage}
             source={Images.imageBackground}
-          ></Image>
+          />
         </View>
         <TouchableOpacity
           style={styles.leftArrowButton}
           onPress={() => {
-            back()
-          }}
-        >
+            back();
+          }}>
           <MaterialCommunityIcons
             name="chevron-left"
             color={colors.white}
             size={40}
-          ></MaterialCommunityIcons>
+          />
         </TouchableOpacity>
         <View style={styles.logoSignUp}>
           <Text style={styles.titleSignUp}>
@@ -134,27 +131,27 @@ const SignUp = ({ route }) => {
           style={styles.input}
           placeholder={i18n.t('signUpText.phone_number')}
           placeholderTextColor={colors.lightGray}
-          onChangeText={(text) => setPhone(text)}
+          onChangeText={text => setPhone(text)}
           keyboardType={'numeric'}
-        ></TextInput>
+        />
         <TextInput
           style={styles.input}
           placeholder={i18n.t('signUpText.password')}
           secureTextEntry={true}
           placeholderTextColor={colors.lightGray}
-          onChangeText={(text) => setPassword(text)}
-        ></TextInput>
+          onChangeText={text => setPassword(text)}
+        />
         <TextInput
           style={styles.input}
           placeholder={i18n.t('signUpText.re_password')}
           secureTextEntry={true}
           placeholderTextColor={colors.lightGray}
-          onChangeText={(text) => setRePassword(text)}
-        ></TextInput>
+          onChangeText={text => setRePassword(text)}
+        />
         <View style={styles.checkboxView}>
           <CheckBox
-            containerStyle={{ backgroundColor: 'transparent', borderWidth: 0 }}
-            textStyle={{ color: colors.white }}
+            containerStyle={{backgroundColor: 'transparent', borderWidth: 0}}
+            textStyle={{color: colors.white}}
             center
             size={20}
             title={i18n.t('signUpText.learn_car')}
@@ -162,7 +159,7 @@ const SignUp = ({ route }) => {
             uncheckedIcon="circle"
             checked={learnCar}
             onPress={() => {
-              setLearnCar(!learnCar)
+              setLearnCar(!learnCar);
             }}
             checkedColor={colors.red}
             uncheckedColor={colors.white}
@@ -172,7 +169,7 @@ const SignUp = ({ route }) => {
               backgroundColor: 'transparent',
               borderWidth: 0,
             }}
-            textStyle={{ color: colors.white }}
+            textStyle={{color: colors.white}}
             center
             size={20}
             title={i18n.t('signUpText.learn_moto')}
@@ -180,7 +177,7 @@ const SignUp = ({ route }) => {
             uncheckedIcon="circle"
             checked={!learnCar}
             onPress={() => {
-              setLearnCar(!learnCar)
+              setLearnCar(!learnCar);
             }}
             checkedColor={colors.red}
             uncheckedColor={colors.white}
@@ -190,9 +187,8 @@ const SignUp = ({ route }) => {
         <TouchableOpacity
           style={styles.signinButton}
           onPress={() => {
-            validateInput()
-          }}
-        >
+            validateInput();
+          }}>
           <Text style={styles.signupTxt}>
             {i18n.t('signUpText.signup_text')}
           </Text>
@@ -201,16 +197,15 @@ const SignUp = ({ route }) => {
         <TouchableOpacity
           style={styles.signupButton}
           onPress={() => {
-            gotoSignIn()
-          }}
-        >
+            gotoSignIn();
+          }}>
           <Text style={styles.signupTxt}>
             {i18n.t('signUpText.go_to_signin')}
           </Text>
         </TouchableOpacity>
       </View>
     </TouchableWithoutFeedback>
-  )
-}
+  );
+};
 
-export default SignUp
+export default SignUp;

@@ -1,42 +1,40 @@
-import {useTheme} from '@/Theme';
-import {useDispatch, useSelector} from 'react-redux';
-import React, {useEffect, useState, useCallback, useMemo, useRef} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {
+  AppState,
+  Dimensions,
+  FlatList,
+  Image,
+  Linking,
+  StatusBar,
   Text,
   TouchableOpacity,
   View,
-  StatusBar,
-  Image,
-  FlatList,
-  Dimensions,
-  BackHandler,
-  AppState,
-  Linking,
 } from 'react-native';
 import {SliderBox} from 'react-native-image-slider-box';
 import FastImage from 'react-native-fast-image';
 import {FunctionButton} from './Components';
 import i18n from '../../Translations';
-import {navigateAndSimpleReset, navigate} from '@/Navigators/Root';
+import {navigate} from '@/Navigators/Root';
 import Icons from 'react-native-vector-icons/MaterialCommunityIcons';
 import HomeStyle from './Styles/HomeStyle';
 import fs from 'react-native-fs';
 import XLSX from 'xlsx';
-import {isAndroid, fnAlert, fnAlertYesNo} from '@/Utils/common-utils';
+import {fnAlert, isAndroid} from '@/Utils/common-utils';
 import DbService from '../../Utils/DbService';
-import {Config} from '@/Config';
 import {setLoading} from '@/Store/Common/Common';
-import {setFcmToken, clearNotificationUnread} from '@/Store/Setting/Setting';
+import {clearNotificationUnread, setFcmToken} from '@/Store/Setting/Setting';
 import {API} from '@/Services/APICommon';
 import CarPracticeSelectedModal from './Components/CarPracticeSelectedModal';
 import InformationLookupModal from './Components/InformationLookupModal';
 import ReviewModal from './Components/ReviewModal';
 import moment from 'moment';
 import messaging from '@react-native-firebase/messaging';
-import {SafeAreaView} from 'react-native-safe-area-context';
-import {useIsFocused, useFocusEffect} from '@react-navigation/native';
+import {useIsFocused} from '@react-navigation/native';
 import RNExitApp from 'react-native-exit-app';
 import Constant from '../../Utils/Constant';
+import {useTheme} from '../../Theme';
+import {useDispatch, useSelector} from 'react-redux';
+import {Config} from '@/Config/index.prod';
 
 const Home = route => {
   const dispatch = useDispatch();
@@ -260,11 +258,11 @@ const Home = route => {
   };
 
   const setToken = async token => {
-    if (!fcmToken || fcmToken == '' || fcmToken != token) {
+    if (!fcmToken || fcmToken === '' || fcmToken !== token) {
       const params = new FormData();
       params.append('token', token);
 
-      if (typeUser == 1) {
+      if (typeUser === 1) {
         await API.setTokenStudent(params)
           .then(res => {
             // console.log(res.data)
@@ -304,7 +302,7 @@ const Home = route => {
 
       console.log(version);
 
-      if (!version || version != Config.VERSION) {
+      if (!version || version !== Config.VERSION) {
         if (version) {
           let isDeleted = await DbService.deleteAllData(db);
           // console.log('delete: ' + isDeleted)
@@ -357,7 +355,7 @@ const Home = route => {
       if (dataQuestion) {
         await Promise.all(
           dataQuestion.map(async item => {
-            if (item['STT']) {
+            if (item.STT) {
               await DbService.insertDataQuestions(db, item)
                 .then(res => {
                   // console.log(res)
@@ -485,7 +483,7 @@ const Home = route => {
 
   function checkUserAndNavigate(screen, checkOfficial = false) {
     if (userInfo && userInfo._id) {
-      if (userInfo.status == '2' || !checkOfficial || typeUser == 2) {
+      if (userInfo.status === '2' || !checkOfficial || typeUser === 2) {
         navigate(screen);
       } else {
         fnAlert(i18n.t('home.need_official'));
@@ -543,7 +541,7 @@ const Home = route => {
                 'YYYY-MM-DD HH:mm',
               );
 
-              if (item.status == 4 && timeEnd.isBefore(moment())) {
+              if (item.status === 4 && timeEnd.isBefore(moment())) {
                 listBookingReview.push(item);
               }
             });
@@ -572,7 +570,7 @@ const Home = route => {
           if (res.data.data) {
             var listBookingWait = [];
             res.data.data.items.map(item => {
-              if (item.status == 1) {
+              if (item.status === 1) {
                 listBookingWait.push(item);
               }
             });
@@ -667,7 +665,8 @@ const Home = route => {
       <StatusBar
         translucent
         backgroundColor="transparent"
-        barStyle={'light-content'}></StatusBar>
+        barStyle={'light-content'}
+      />
       <View style={styles.ViewHeaders}>
         <Image source={Images.imageBackground} style={styles.HeaderImage} />
         {isLogin ? (
@@ -720,7 +719,8 @@ const Home = route => {
           contentContainerStyle={{
             paddingBottom: 60,
             paddingTop: (width - 40) / 4 - 20,
-          }}></FlatList>
+          }}
+        />
         <TouchableOpacity
           style={[styles.hotlineButton, {bottom: isLogin ? 80 : 30}]}
           onPress={() => {
@@ -760,7 +760,7 @@ const Home = route => {
             </View>
           </View>
         )}
-        <View style={{height: 20}}></View>
+        <View style={{height: 20}} />
       </View>
       <View style={styles.ViewImagePosition}>
         {isFocused && (
@@ -793,7 +793,8 @@ const Home = route => {
           if (index) {
             navigate('CarPractice', {type: index});
           }
-        }}></CarPracticeSelectedModal>
+        }}
+      />
 
       <InformationLookupModal
         modalDisplay={showSearchInfo}
@@ -821,7 +822,8 @@ const Home = route => {
         callbackClosedModal={review => {
           setShowReview(false);
           sendReview(review);
-        }}></ReviewModal>
+        }}
+      />
     </View>
   );
 };

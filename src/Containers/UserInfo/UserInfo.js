@@ -1,282 +1,277 @@
-import { useTheme } from '@/Theme'
-import React, { useEffect, useState } from 'react'
+import React, {useEffect, useState} from 'react';
 import {
-  Text,
-  TouchableOpacity,
-  View,
-  TextInput,
   Image,
   ImageBackground,
-  ScrollView,
-  Linking,
-  KeyboardAvoidingView,
-  SafeAreaView,
   Keyboard,
-} from 'react-native'
-import i18n from '../../Translations'
-import HeaderScreen from '../../Components/HeaderScreen'
-import { navigateAndSimpleReset, navigate } from '@/Navigators/Root'
-import { useDispatch, useSelector } from 'react-redux'
-import Icons from 'react-native-vector-icons/MaterialCommunityIcons'
-import UserInfoStyle from './styles/UserInfoStyle'
-import { Config } from '@/Config'
-import ChangePassword from './ChangePassword'
-import { setToken } from '@/Services/TokenProvider'
-import { setLoading } from '@/Store/Common/Common'
-import { setFcmToken } from '@/Store/Setting/Setting'
-import { setUser } from '../../Store/User/User'
-import { API } from '../../Services/APICommon'
+  KeyboardAvoidingView,
+  Linking,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import i18n from '../../Translations';
+import HeaderScreen from '../../Components/HeaderScreen';
+import {navigate, navigateAndSimpleReset} from '@/Navigators/Root';
+import {useDispatch, useSelector} from 'react-redux';
+import UserInfoStyle from './styles/UserInfoStyle';
+import ChangePassword from './ChangePassword';
+import {setToken} from '@/Services/TokenProvider';
+import {setLoading} from '@/Store/Common/Common';
+import {setFcmToken} from '@/Store/Setting/Setting';
+import {setUser} from '../../Store/User/User';
+import {API} from '../../Services/APICommon';
 import {
-  fnAlert,
-  formatMoney,
-  mobilevalidate,
-  fnAlertYesNo,
-  isAndroid,
-  dateAddMonth,
   compareTimeCurrent,
+  dateAddMonth,
+  fnAlert,
+  fnAlertYesNo,
   formatDate,
-} from '../../Utils/common-utils'
+  formatMoney,
+  isAndroid,
+  mobilevalidate,
+} from '../../Utils/common-utils';
+import {useTheme} from '@/Theme';
 
 const UserInfo = () => {
-  const dispatch = useDispatch()
-  const { Common, Fonts, Gutters, Layout, Images, NavigationTheme } = useTheme()
-  const { colors } = NavigationTheme
-  const styles = UserInfoStyle({ Fonts, Gutters, Layout, colors })
-  const userInfo = useSelector((state) => state.user.info)
-  const typeUser = useSelector((state) => state.setting.typeUser)
-  const fcmToken = useSelector((state) => state.setting.fcmToken)
-  const [showChangePassword, setShowChangePassword] = useState(false)
-  const [coupon, setCoupon] = useState('')
+  const dispatch = useDispatch();
+  const {Common, Fonts, Gutters, Layout, Images, NavigationTheme} = useTheme();
+  const {colors} = NavigationTheme;
+  const styles = UserInfoStyle({Fonts, Gutters, Layout, colors});
+  const userInfo = useSelector(state => state.user.info);
+  const typeUser = useSelector(state => state.setting.typeUser);
+  const fcmToken = useSelector(state => state.setting.fcmToken);
+  const [showChangePassword, setShowChangePassword] = useState(false);
+  const [coupon, setCoupon] = useState('');
 
   useEffect(() => {
     if (userInfo && userInfo.ref && userInfo.ref.phone) {
-      setCoupon(userInfo.ref.phone)
+      setCoupon(userInfo.ref.phone);
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
     // console.log(userInfo)
-  }, [userInfo])
+  }, [userInfo]);
 
-  const MyView = ({ title, name }) => (
+  const MyView = ({title, name}) => (
     <View style={styles.keyValueView}>
       <Text style={styles.keyInfoText}>{title}</Text>
       <Text style={styles.valueInfoText}>{name}</Text>
     </View>
-  )
-  const PhoneNumberView = ({ title, number }) => (
+  );
+  const PhoneNumberView = ({title, number}) => (
     <View style={styles.keyValueView}>
       <Text style={styles.keyInfoText}>{title}</Text>
       <Text
         style={styles.valueInfoText}
         onPress={() => {
-          Linking.openURL('tel:' + number)
-        }}
-      >
+          Linking.openURL('tel:' + number);
+        }}>
         {number}
       </Text>
     </View>
-  )
+  );
 
   const getUserFee = () => {
-    var promotion = 0
+    var promotion = 0;
     if (userInfo && userInfo.finance && userInfo.finance.promotion) {
-      promotion = userInfo.finance.promotion
+      promotion = userInfo.finance.promotion;
     }
     if (userInfo.driver && userInfo.driver.fee && userInfo.total_fee != null) {
       return (
         formatMoney(userInfo.driver.fee - userInfo.total_fee - promotion) + 'đ'
-      )
+      );
     } else {
-      return 'N/A'
+      return 'N/A';
     }
-  }
+  };
 
   function getTimeExpireHealth(date) {
-    var expiredTime = dateAddMonth(date, 6)
+    var expiredTime = dateAddMonth(date, 6);
     if (compareTimeCurrent(expiredTime)) {
-      return 'Đã hết hạn'
+      return 'Đã hết hạn';
     } else {
-      return formatDate(expiredTime, 'DD-MM-YYYY')
+      return formatDate(expiredTime, 'DD-MM-YYYY');
     }
   }
 
   async function updateCoupon() {
-    dispatch(setLoading.action({ isLoading: true }))
+    dispatch(setLoading.action({isLoading: true}));
     let params = {
       coupon: coupon,
-    }
+    };
     await API.updateCoupon(params)
-      .then((res) => {
-        dispatch(setLoading.action({ isLoading: false }))
+      .then(res => {
+        dispatch(setLoading.action({isLoading: false}));
         // console.log(res.data)
         if (res && res.data.status) {
-          var userInfoNew = { ...userInfo }
-          userInfoNew.ref = { phone: coupon }
-          dispatch(setUser.action(userInfoNew))
+          var userInfoNew = {...userInfo};
+          userInfoNew.ref = {phone: coupon};
+          dispatch(setUser.action(userInfoNew));
         } else {
-          fnAlert(res.data.message)
-          dispatch(setLoading.action({ isLoading: false }))
+          fnAlert(res.data.message);
+          dispatch(setLoading.action({isLoading: false}));
         }
       })
-      .catch((error) => {
+      .catch(error => {
         // console.log(error)
-        fnAlert(i18n.t('unknownError'))
-        dispatch(setLoading.action({ isLoading: false }))
-      })
+        fnAlert(i18n.t('unknownError'));
+        dispatch(setLoading.action({isLoading: false}));
+      });
   }
 
   async function validateInput() {
-    Keyboard.dismiss()
+    Keyboard.dismiss();
     if (coupon.trim() === '') {
-      fnAlert('Số điện thoại không được để trống')
-      return
+      fnAlert('Số điện thoại không được để trống');
+      return;
     }
 
     if (!mobilevalidate(coupon)) {
-      fnAlert('Số điện thoại không đúng định dạng')
-      return
+      fnAlert('Số điện thoại không đúng định dạng');
+      return;
     }
 
-    updateCoupon()
+    updateCoupon();
   }
 
   function removeAccount() {
     fnAlertYesNo(i18n.t('userInfo.remove_des'), async () => {
-      dispatch(setLoading.action({ isLoading: true }))
-      const params = new FormData()
-      params.append('token', fcmToken ? fcmToken : '123')
+      dispatch(setLoading.action({isLoading: true}));
+      const params = new FormData();
+      params.append('token', fcmToken ? fcmToken : '123');
 
       if (typeUser == 1) {
         await API.deleteStudent(params)
-          .then((res) => {
-            dispatch(setLoading.action({ isLoading: false }))
+          .then(res => {
+            dispatch(setLoading.action({isLoading: false}));
             // console.log(res.data)
             if (res && res.data && res.status) {
-              setToken('')
-              dispatch(setFcmToken.action({ fcmToken: null }))
-              dispatch(setUser.action({}))
-              navigateAndSimpleReset('Main')
+              setToken('');
+              dispatch(setFcmToken.action({fcmToken: null}));
+              dispatch(setUser.action({}));
+              navigateAndSimpleReset('Main');
             } else {
-              fnAlert(i18n.t('unknownError'))
-              dispatch(setLoading.action({ isLoading: false }))
+              fnAlert(i18n.t('unknownError'));
+              dispatch(setLoading.action({isLoading: false}));
             }
           })
-          .catch((error) => {
+          .catch(error => {
             // console.log(error)
-            fnAlert(i18n.t('unknownError'))
-            dispatch(setLoading.action({ isLoading: false }))
-          })
+            fnAlert(i18n.t('unknownError'));
+            dispatch(setLoading.action({isLoading: false}));
+          });
       } else {
         await API.deleteTeacher(params)
-          .then((res) => {
-            dispatch(setLoading.action({ isLoading: false }))
+          .then(res => {
+            dispatch(setLoading.action({isLoading: false}));
             if (res && res.data && res.status) {
-              setToken('')
-              dispatch(setFcmToken.action({ fcmToken: null }))
-              dispatch(setUser.action({}))
-              navigateAndSimpleReset('Main')
+              setToken('');
+              dispatch(setFcmToken.action({fcmToken: null}));
+              dispatch(setUser.action({}));
+              navigateAndSimpleReset('Main');
             } else {
-              fnAlert(i18n.t('unknownError'))
+              fnAlert(i18n.t('unknownError'));
             }
           })
-          .catch((error) => {
-            fnAlert(i18n.t('unknownError'))
-          })
+          .catch(error => {
+            fnAlert(i18n.t('unknownError'));
+          });
       }
-    })
+    });
   }
 
   function logoutAction() {
     fnAlertYesNo(i18n.t('userInfo.confirm_logout'), async () => {
-      dispatch(setLoading.action({ isLoading: true }))
-      const params = new FormData()
-      params.append('token', fcmToken ? fcmToken : '123')
+      dispatch(setLoading.action({isLoading: true}));
+      const params = new FormData();
+      params.append('token', fcmToken ? fcmToken : '123');
 
       if (typeUser == 1) {
         await API.logoutStudent(params)
-          .then((res) => {
-            dispatch(setLoading.action({ isLoading: false }))
+          .then(res => {
+            dispatch(setLoading.action({isLoading: false}));
             // console.log(res.data)
             if (res && res.data && res.status) {
-              setToken('')
-              dispatch(setFcmToken.action({ fcmToken: null }))
-              dispatch(setUser.action({}))
-              navigateAndSimpleReset('Main')
+              setToken('');
+              dispatch(setFcmToken.action({fcmToken: null}));
+              dispatch(setUser.action({}));
+              navigateAndSimpleReset('Main');
             } else {
-              fnAlert(i18n.t('unknownError'))
-              dispatch(setLoading.action({ isLoading: false }))
+              fnAlert(i18n.t('unknownError'));
+              dispatch(setLoading.action({isLoading: false}));
             }
           })
-          .catch((error) => {
+          .catch(error => {
             // console.log(error)
-            fnAlert(i18n.t('unknownError'))
-            dispatch(setLoading.action({ isLoading: false }))
-          })
+            fnAlert(i18n.t('unknownError'));
+            dispatch(setLoading.action({isLoading: false}));
+          });
       } else {
         await API.logoutTeacher(params)
-          .then((res) => {
-            dispatch(setLoading.action({ isLoading: false }))
+          .then(res => {
+            dispatch(setLoading.action({isLoading: false}));
             if (res && res.data && res.status) {
-              setToken('')
-              dispatch(setFcmToken.action({ fcmToken: null }))
-              dispatch(setUser.action({}))
-              navigateAndSimpleReset('Main')
+              setToken('');
+              dispatch(setFcmToken.action({fcmToken: null}));
+              dispatch(setUser.action({}));
+              navigateAndSimpleReset('Main');
             } else {
-              fnAlert(i18n.t('unknownError'))
+              fnAlert(i18n.t('unknownError'));
             }
           })
-          .catch((error) => {
-            fnAlert(i18n.t('unknownError'))
-          })
+          .catch(error => {
+            fnAlert(i18n.t('unknownError'));
+          });
       }
-    })
+    });
   }
 
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={styles.container}
-    >
+      style={styles.container}>
       <HeaderScreen
         isShowBack={true}
         textContent={i18n.t('userInfo.title')}
         rightIcon={'account-lock'}
         isShowRightIcon={true}
         actionRightIcon={() => {
-          removeAccount()
+          removeAccount();
         }}
       />
       <SafeAreaView style={styles.container}>
         <View style={styles.body}>
           <ScrollView
             showsHorizontalScrollIndicator={false}
-            showsVerticalScrollIndicator={false}
-          >
+            showsVerticalScrollIndicator={false}>
             <ImageBackground
               style={styles.backgroundImage}
               source={Images.accountBackground}
-              resizeMode="cover"
-            >
+              resizeMode="cover">
               <Image
                 style={styles.avatar}
                 source={
                   userInfo.avatar
                     ? {
-                        uri: Config.BASE_URL + userInfo.avatar,
+                        uri: '123' + userInfo.avatar,
                       }
                     : Images.userDefault
                 }
               />
 
               <View style={styles.accountInfo}>
-                <Text style={{ ...styles.boldText, ...styles.whiteColor }}>
+                <Text style={{...styles.boldText, ...styles.whiteColor}}>
                   {userInfo.fullname ? userInfo.fullname : 'N/A'}
                 </Text>
-                <Text style={{ ...styles.infoText, ...styles.whiteColor }}>
+                <Text style={{...styles.infoText, ...styles.whiteColor}}>
                   {userInfo.phone ? userInfo.phone : 'N/A'}
                 </Text>
-                <Text style={{ ...styles.infoText, ...styles.whiteColor }}>
+                <Text style={{...styles.infoText, ...styles.whiteColor}}>
                   {typeUser == 1
                     ? i18n.t('userInfo.student_type_1')
                     : i18n.t('userInfo.teacher_type')}
@@ -385,10 +380,9 @@ const UserInfo = () => {
                     onPress={() => {
                       navigate('WebViewPage', {
                         title: i18n.t('userInfo.title_webView_certificate'),
-                        link: Config.URL_CERTIFICATES,
-                      })
-                    }}
-                  >
+                        link: 'Config.URL_CERTIFICATES',
+                      });
+                    }}>
                     <Text style={styles.seeDetailsText}>
                       {i18n.t('userInfo.see_details')}
                     </Text>
@@ -419,10 +413,9 @@ const UserInfo = () => {
                     onPress={() => {
                       navigate('WebViewPage', {
                         title: i18n.t('userInfo.title_webView_examination'),
-                        link: Config.URL_EXAMIMATION,
-                      })
-                    }}
-                  >
+                        link: 'Config.URL_EXAMIMATION',
+                      });
+                    }}>
                     <Text style={styles.seeDetailsText}>
                       {i18n.t('userInfo.see_details')}
                     </Text>
@@ -464,13 +457,12 @@ const UserInfo = () => {
                       value={coupon}
                       onChangeText={setCoupon}
                       keyboardType={'numeric'}
-                    ></TextInput>
+                    />
                     <TouchableOpacity
                       style={styles.sendButton}
                       onPress={() => {
-                        validateInput()
-                      }}
-                    >
+                        validateInput();
+                      }}>
                       <Text style={styles.sendText}>
                         {i18n.t('userInfo.send')}
                       </Text>
@@ -492,10 +484,9 @@ const UserInfo = () => {
                     onPress={() => {
                       navigate('WebViewPage', {
                         title: i18n.t('userInfo.title_webView_certificate'),
-                        link: Config.URL_CERTIFICATES,
-                      })
-                    }}
-                  >
+                        link: 'Config.URL_CERTIFICATES',
+                      });
+                    }}>
                     <Text style={styles.seeDetailsText}>
                       {i18n.t('userInfo.see_details')}
                     </Text>
@@ -510,10 +501,9 @@ const UserInfo = () => {
                     onPress={() => {
                       navigate('WebViewPage', {
                         title: i18n.t('userInfo.title_webView_examination'),
-                        link: Config.URL_EXAMIMATION,
-                      })
-                    }}
-                  >
+                        link: 'Config.URL_EXAMIMATION',
+                      });
+                    }}>
                     <Text style={styles.seeDetailsText}>
                       {i18n.t('userInfo.see_details')}
                     </Text>
@@ -528,10 +518,9 @@ const UserInfo = () => {
                     onPress={() => {
                       navigate('WebViewPage', {
                         title: i18n.t('userInfo.title_time_test'),
-                        link: Config.URL_TIME_TEST,
-                      })
-                    }}
-                  >
+                        link: 'Config.URL_TIME_TEST',
+                      });
+                    }}>
                     <Text style={styles.seeDetailsText}>
                       {i18n.t('userInfo.see_details')}
                     </Text>
@@ -542,46 +531,42 @@ const UserInfo = () => {
 
             <View style={styles.buttonContainer}>
               <TouchableOpacity
-                style={{ ...styles.button, ...styles.changePassButton }}
+                style={{...styles.button, ...styles.changePassButton}}
                 onPress={() => {
-                  setShowChangePassword(true)
-                }}
-              >
+                  setShowChangePassword(true);
+                }}>
                 <Text style={styles.buttonText}>
                   {i18n.t('userInfo.change_pass')}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={{ ...styles.button, ...styles.logoutButton }}
+                style={{...styles.button, ...styles.logoutButton}}
                 onPress={() => {
-                  logoutAction()
-                }}
-              >
+                  logoutAction();
+                }}>
                 <Text style={styles.buttonText}>
                   {i18n.t('userInfo.logout')}
                 </Text>
               </TouchableOpacity>
             </View>
-            <Text
-              style={{ color: colors.text, fontSize: 12, marginBottom: 10 }}
-            >
+            <Text style={{color: colors.text, fontSize: 12, marginBottom: 10}}>
               {'Phiên bản: ' +
                 (isAndroid
-                  ? Config.VERSION_APP_ANDROID
-                  : Config.VERSION_APP_IOS)}
+                  ? 'Config.VERSION_APP_ANDROID'
+                  : 'Config.VERSION_APP_IOS')}
             </Text>
           </ScrollView>
           <ChangePassword
             modalDisplay={showChangePassword}
             callbackClosedModal={() => {
-              setShowChangePassword(false)
+              setShowChangePassword(false);
             }}
             typeUser={typeUser}
           />
         </View>
       </SafeAreaView>
     </KeyboardAvoidingView>
-  )
-}
+  );
+};
 
-export default UserInfo
+export default UserInfo;

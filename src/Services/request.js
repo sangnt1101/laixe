@@ -1,7 +1,7 @@
-import axios from 'axios'
-import handleError from '@/Services/utils/handleError'
-import { Config } from '@/Config'
-import { getToken } from './TokenProvider'
+import axios from 'axios';
+import handleError from '@/Services/utils/handleError';
+import {getToken} from './TokenProvider';
+import {Config} from '@/Config/index.dev';
 
 const instance = axios.create({
   baseURL: Config.BASE_URL,
@@ -10,27 +10,27 @@ const instance = axios.create({
     'Content-Type': 'application/json',
   },
   timeout: 20000,
-})
+});
 
 instance.interceptors.request.use(
-  async (config) => {
-    const userToken = await getToken()
+  async config => {
+    const userToken = await getToken();
     // config.headers['Accept'] = 'application/json'
     // config.headers['Content-Type'] = 'application/json'
     if (userToken) {
-      config.headers['Authorization'] = 'Bearer ' + userToken
+      config.headers.Authorization = 'Bearer ' + userToken;
     }
 
-    return config
+    return config;
   },
-  (error) => error,
-)
+  error => error,
+);
 
 instance.interceptors.response.use(
-  (response) => response,
-  ({ message, response: { data, status } }) => {
-    return handleError({ message, data, status })
+  response => response,
+  ({message, response: {data, status}}) => {
+    return handleError({message, data, status});
   },
-)
+);
 
-export default instance
+export default instance;

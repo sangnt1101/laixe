@@ -1,48 +1,48 @@
-import SQLite from 'react-native-sqlite-storage'
-import { Config } from '@/Config'
-import Constant from './Constant'
+import SQLite from 'react-native-sqlite-storage';
+import Constant from './Constant';
+import {Config} from '@/Config/index.prod';
 
 async function getDBConnection() {
-  var db = null
-  await SQLite.openDatabase({ name: 'drivingtest', location: 'default' })
-    .then((res) => {
-      db = res
+  var db = null;
+  await SQLite.openDatabase({name: 'drivingtest', location: 'default'})
+    .then(res => {
+      db = res;
     })
-    .catch((error) => {
+    .catch(error => {
       // console.log(error)
-    })
-  return db
+    });
+  return db;
 }
 
 async function executeQuery(db, sql, params = []) {
   //   db = await getDBConnection()
   return new Promise(async (resolve, reject) => {
-    db.transaction((tx) => {
+    db.transaction(tx => {
       tx.executeSql(
         sql,
         params,
         (tx, results) => {
-          resolve(results)
+          resolve(results);
         },
-        (error) => {
-          reject(error)
+        error => {
+          reject(error);
         },
-      )
-    })
-  })
+      );
+    });
+  });
 }
 
 async function createTableVersion(db) {
   let query =
-    'CREATE TABLE IF NOT EXISTS Versions (id INTEGER PRIMARY KEY AUTOINCREMENT, version TEXT);'
+    'CREATE TABLE IF NOT EXISTS Versions (id INTEGER PRIMARY KEY AUTOINCREMENT, version TEXT);';
 
-  return await executeQuery(db, query)
+  return await executeQuery(db, query);
 }
 
 async function updateVersion(db) {
   return await executeQuery(db, 'INSERT INTO Versions (version) VALUES (?)', [
     Config.VERSION,
-  ])
+  ]);
 }
 
 async function createTableQuestion(db) {
@@ -75,8 +75,8 @@ async function createTableQuestion(db) {
     'user_answer_B2 TEXT, ' +
     'user_answer_C TEXT, ' +
     'user_answer_DEF TEXT' +
-    ');'
-  return await executeQuery(db, query)
+    ');';
+  return await executeQuery(db, query);
 }
 
 async function createTableExamHistory(db) {
@@ -93,9 +93,9 @@ async function createTableExamHistory(db) {
     'user_answer TEXT, ' +
     'is_pass BOOLEAN,' +
     'is_done BOOLEAN' +
-    ');'
+    ');';
 
-  return await executeQuery(db, query)
+  return await executeQuery(db, query);
 }
 
 async function createTableQuestionType(db) {
@@ -111,9 +111,9 @@ async function createTableQuestionType(db) {
     'B2 INTEGER, ' +
     'C INTEGER, ' +
     'DEF INTEGER' +
-    ');'
+    ');';
 
-  return await executeQuery(db, query)
+  return await executeQuery(db, query);
 }
 
 async function createTableTrafficGroup(db) {
@@ -124,9 +124,9 @@ async function createTableTrafficGroup(db) {
     'group_id INTEGER, ' +
     'name TEXT, ' +
     'info TEXT' +
-    ');'
+    ');';
 
-  return await executeQuery(db, query)
+  return await executeQuery(db, query);
 }
 
 async function createTableTrafficSign(db) {
@@ -139,87 +139,88 @@ async function createTableTrafficSign(db) {
     'name TEXT, ' +
     'content TEXT, ' +
     'group_id INTEGER' +
-    ');'
+    ');';
 
-  return await executeQuery(db, query)
+  return await executeQuery(db, query);
 }
 
 async function getVersion(db) {
-  var version = null
+  var version = null;
   try {
     let selectQuery = await executeQuery(
       db,
-      `SELECT max(version) as Version FROM Versions`,
-    )
-    var rows = selectQuery.rows
+      `SELECT max(version) as Version
+             FROM Versions`,
+    );
+    var rows = selectQuery.rows;
     if (rows.length > 0) {
-      version = rows.item(0).Version
+      version = rows.item(0).Version;
     }
   } catch (error) {
     // console.log(error)
   }
 
-  return version
+  return version;
 }
 
 async function getAllQuestions(db) {
-  let query = 'SELECT * FROM Questions'
-  let selectQuery = await executeQuery(db, query)
+  let query = 'SELECT * FROM Questions';
+  let selectQuery = await executeQuery(db, query);
 
-  var rows = selectQuery.rows
+  var rows = selectQuery.rows;
 
   for (let i = 0; i < rows.length; i++) {
-    let item = rows.item(i)
+    let item = rows.item(i);
     // console.log(item)
   }
 }
 
 async function getNumberTests(db, nameCourse) {
-  var data = []
+  var data = [];
 
   try {
     const query =
       'SELECT * FROM ExamHistorys WHERE type = "' +
       Constant.COLUMN_COURSE_QUESTION[nameCourse] +
-      '"'
+      '"';
 
-    let selectQuery = await executeQuery(db, query)
+    let selectQuery = await executeQuery(db, query);
 
-    var rows = selectQuery.rows
+    var rows = selectQuery.rows;
 
     for (let i = 0; i < rows.length; i++) {
-      let item = rows.item(i)
-      data.push(item)
+      let item = rows.item(i);
+      data.push(item);
     }
   } catch (error) {
     // console.log(error)
   }
 
-  return data
+  return data;
 }
 
 async function getAllQuestionType(db) {
-  var data = []
+  var data = [];
   try {
-    const query = 'SELECT * FROM QuestionTypes'
+    const query = 'SELECT * FROM QuestionTypes';
 
-    let selectQuery = await executeQuery(db, query)
+    let selectQuery = await executeQuery(db, query);
 
-    var rows = selectQuery.rows
+    var rows = selectQuery.rows;
 
     for (let i = 0; i < rows.length; i++) {
-      let item = rows.item(i)
-      data.push(item)
+      let item = rows.item(i);
+      data.push(item);
     }
   } catch (error) {
     // console.log(error)
   }
 
-  return data
+  return data;
 }
 
 async function getAllExam(db, nameCourse) {
-  var data = []
+  var data = [];
   try {
     const query =
       'SELECT DISTINCT ' +
@@ -229,26 +230,26 @@ async function getAllExam(db, nameCourse) {
       Constant.COLUMN_COURSE_QUESTION[nameCourse] +
       ' NOT LIKE "%,%" AND ' +
       Constant.COLUMN_COURSE_QUESTION[nameCourse] +
-      ' != 0'
+      ' != 0';
     // console.log(query)
-    let selectQuery = await executeQuery(db, query)
+    let selectQuery = await executeQuery(db, query);
 
-    var rows = selectQuery.rows
+    var rows = selectQuery.rows;
 
     for (let i = 0; i < rows.length; i++) {
-      let item = rows.item(i)
-      data.push(item)
+      let item = rows.item(i);
+      data.push(item);
     }
   } catch (error) {
     // console.log(error)
   }
   // console.log(data)
 
-  return data
+  return data;
 }
 
 async function getQuestionsByCourse(db, nameCourse, number) {
-  var data = []
+  var data = [];
   try {
     const query =
       'SELECT * FROM Questions' +
@@ -264,28 +265,28 @@ async function getQuestionsByCourse(db, nameCourse, number) {
       '" OR ' +
       Constant.COLUMN_COURSE_QUESTION[nameCourse] +
       ' = ' +
-      number
+      number;
 
     // console.log(query)
 
-    let selectQuery = await executeQuery(db, query)
+    let selectQuery = await executeQuery(db, query);
 
-    var rows = selectQuery.rows
+    var rows = selectQuery.rows;
 
     for (let i = 0; i < rows.length; i++) {
-      let item = rows.item(i)
-      data.push(item)
+      let item = rows.item(i);
+      data.push(item);
     }
   } catch (error) {
     // console.log(error)
   }
 
-  return data
+  return data;
 }
 
 async function getQuestionByType(db, type, course) {
-  var data = []
-  var query = ''
+  var data = [];
+  var query = '';
   try {
     if (course) {
       query =
@@ -293,43 +294,43 @@ async function getQuestionByType(db, type, course) {
         type +
         ' AND ' +
         Constant.COLUMN_COURSE_QUESTION[course] +
-        ' != 0'
+        ' != 0';
       if (type == 8) {
         query =
           'SELECT * FROM Questions WHERE important = 1' +
           ' AND ' +
           Constant.COLUMN_COURSE_QUESTION[course] +
-          ' != 0'
+          ' != 0';
       } else if (type == 0) {
         query =
           'SELECT * FROM Questions WHERE ' +
           Constant.COLUMN_COURSE_QUESTION[course] +
-          ' != 0'
+          ' != 0';
       }
     } else {
-      query = 'SELECT * FROM Questions WHERE type = ' + type
+      query = 'SELECT * FROM Questions WHERE type = ' + type;
       if (type == 8) {
-        query = 'SELECT * FROM Questions WHERE important = 1'
+        query = 'SELECT * FROM Questions WHERE important = 1';
       }
     }
 
-    let selectQuery = await executeQuery(db, query)
+    let selectQuery = await executeQuery(db, query);
 
-    var rows = selectQuery.rows
+    var rows = selectQuery.rows;
 
     for (let i = 0; i < rows.length; i++) {
-      let item = rows.item(i)
-      data.push(item)
+      let item = rows.item(i);
+      data.push(item);
     }
   } catch (error) {
     // console.log(error)
   }
 
-  return data
+  return data;
 }
 
 async function getQuestionRandomByType(db, type, quantity, course) {
-  var data = []
+  var data = [];
   try {
     let query =
       type != 8
@@ -345,39 +346,41 @@ async function getQuestionRandomByType(db, type, quantity, course) {
           Constant.COLUMN_COURSE_QUESTION[course] +
           ' != 0' +
           ' ORDER BY RANDOM() LIMIT ' +
-          quantity
+          quantity;
 
     // console.log(query)
-    let selectQuery = await executeQuery(db, query)
+    let selectQuery = await executeQuery(db, query);
 
-    var rows = selectQuery.rows
+    var rows = selectQuery.rows;
 
     for (let i = 0; i < rows.length; i++) {
-      let item = rows.item(i)
-      data.push(item)
+      let item = rows.item(i);
+      data.push(item);
     }
   } catch (error) {
     // console.log(error)
   }
 
-  return data
+  return data;
 }
 
 async function insertDataQuestions(db, data) {
   const insertQuery = `INSERT INTO Questions(type, A1, A2, A34, B1, B2, C, DEF,
-    important, content, image1, selection1, selection2, selection3, selection4,
-    answer1, answer2, explain, user_answer_A1,user_answer_A2, user_answer_A34, user_answer_B1,
-    user_answer_B2, user_answer_C, user_answer_DEF)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+                                               important, content, image1, selection1, selection2, selection3,
+                                               selection4,
+                                               answer1, answer2, explain, user_answer_A1, user_answer_A2,
+                                               user_answer_A34, user_answer_B1,
+                                               user_answer_B2, user_answer_C, user_answer_DEF)
+                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
   return await executeQuery(db, insertQuery, [
     data['Loại'],
-    `${data['A1']}`,
-    `${data['A2']}`,
+    `${data.A1}`,
+    `${data.A2}`,
     `${data['A3, A4']}`,
-    `${data['B1']}`,
-    `${data['B2']}`,
-    `${data['C']}`,
+    `${data.B1}`,
+    `${data.B2}`,
+    `${data.C}`,
     `${data['D, E, F']}`,
     `${data['Câu liệt']}`,
     data['Câu hỏi'],
@@ -396,56 +399,57 @@ async function insertDataQuestions(db, data) {
     '',
     '',
     '',
-  ])
+  ]);
 }
 
 async function insertDataQuestionType(db, data) {
   const insertQuery = `INSERT INTO QuestionTypes(type, name, A1, A234, B1, B2, C, DEF)
-      VALUES (?,?,?,?,?,?,?,?)`
+                         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
 
   return await executeQuery(db, insertQuery, [
     data['Loại'],
     data['Chương'],
-    data['A1'],
+    data.A1,
     data['A2, A3, A4'],
-    data['B1'],
-    data['B2'],
-    data['C'],
+    data.B1,
+    data.B2,
+    data.C,
     data['D, E, F'],
-  ])
+  ]);
 }
 
 async function insertDataExam(db, data) {
-  const insertQuery = `INSERT INTO ExamHistorys(type, course, total, total_correct, total_false, time_second, user_answer, is_pass , is_done)
-      VALUES (?,?,?,?,?,?,?,?,?)`
+  const insertQuery = `INSERT INTO ExamHistorys(type, course, total, total_correct, total_false, time_second,
+                                                  user_answer, is_pass, is_done)
+                         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`;
 
   return await executeQuery(db, insertQuery, [
-    data['type'],
-    data['course'],
-    data['total'],
-    data['total_correct'],
-    data['total_false'],
-    data['time_second'],
-    data['user_answer'],
-    data['is_pass'],
-    data['is_done'],
-  ])
+    data.type,
+    data.course,
+    data.total,
+    data.total_correct,
+    data.total_false,
+    data.time_second,
+    data.user_answer,
+    data.is_pass,
+    data.is_done,
+  ]);
 }
 
 async function insertDataTrafficGroup(db, data) {
   const insertQuery = `INSERT INTO TrafficGroups(group_id, name, info)
-        VALUES (?,?,?)`
+                         VALUES (?, ?, ?)`;
 
   return await executeQuery(db, insertQuery, [
     data['Mã số'],
     data['Tên nhóm'],
     data['Thông tin'],
-  ])
+  ]);
 }
 
 async function insertDataTrafficSign(db, data) {
   const insertQuery = `INSERT INTO TrafficSigns(image_code, traffic_sign_code, name, content, group_id)
-          VALUES (?,?,?,?,?)`
+                         VALUES (?, ?, ?, ?, ?)`;
 
   return await executeQuery(db, insertQuery, [
     data['Mã ảnh'],
@@ -453,108 +457,119 @@ async function insertDataTrafficSign(db, data) {
     data['Tên biển'],
     data['Ý nghĩa'],
     data['Nhóm'],
-  ])
+  ]);
 }
 
 async function updateDataExam(db, data) {
   const updateQuery =
-    `UPDATE ExamHistorys SET total_correct = ?, total_false = ?, time_second = ?,` +
-    ` user_answer = ?, is_pass = ?, is_done = ? WHERE type = ? AND course = ?`
+    `UPDATE ExamHistorys
+         SET total_correct = ?,
+             total_false   = ?,
+             time_second   = ?,` +
+    ' user_answer = ?, is_pass = ?, is_done = ? WHERE type = ? AND course = ?';
 
   // console.log(updateQuery)
   return await executeQuery(db, updateQuery, [
-    data['total_correct'],
-    data['total_false'],
-    data['time_second'],
-    data['user_answer'],
-    data['is_pass'],
-    data['is_done'],
-    data['type'],
-    data['course'],
-  ])
+    data.total_correct,
+    data.total_false,
+    data.time_second,
+    data.user_answer,
+    data.is_pass,
+    data.is_done,
+    data.type,
+    data.course,
+  ]);
 }
 
 async function updateAllDataExam(db, type) {
-  const updateQuery = `UPDATE ExamHistorys SET total_correct = 0, total_false = 0, time_second = 0, user_answer = "", is_pass = false, is_done = false WHERE type = ?`
+  const updateQuery = `UPDATE ExamHistorys
+                         SET total_correct = 0,
+                             total_false   = 0,
+                             time_second   = 0,
+                             user_answer   = "",
+                             is_pass       = false,
+                             is_done       = false
+                         WHERE type = ?`;
   // console.log(updateQuery)
-  return await executeQuery(db, updateQuery, [type])
+  return await executeQuery(db, updateQuery, [type]);
 }
 
 async function deleteAllData(db) {
-  var isDeleted = true
-  await executeQuery(db, 'DROP TABLE Questions').catch((error) => {
-    isDeleted = false
-  })
-  await executeQuery(db, 'DROP TABLE QuestionTypes').catch((error) => {
-    isDeleted = false
-  })
-  await executeQuery(db, 'DROP TABLE TrafficGroups').catch((error) => {
-    isDeleted = false
-  })
-  await executeQuery(db, 'DROP TABLE TrafficSigns').catch((error) => {
-    isDeleted = false
-  })
+  var isDeleted = true;
+  await executeQuery(db, 'DROP TABLE Questions').catch(error => {
+    isDeleted = false;
+  });
+  await executeQuery(db, 'DROP TABLE QuestionTypes').catch(error => {
+    isDeleted = false;
+  });
+  await executeQuery(db, 'DROP TABLE TrafficGroups').catch(error => {
+    isDeleted = false;
+  });
+  await executeQuery(db, 'DROP TABLE TrafficSigns').catch(error => {
+    isDeleted = false;
+  });
 
-  await executeQuery(db, 'DROP TABLE ExamHistorys').catch((error) => {
-    isDeleted = false
-  })
+  await executeQuery(db, 'DROP TABLE ExamHistorys').catch(error => {
+    isDeleted = false;
+  });
 
-  return isDeleted
+  return isDeleted;
 }
 
 async function getAllTrafficGroups(db) {
-  var data = []
+  var data = [];
   try {
-    const query = 'SELECT * FROM TrafficGroups'
+    const query = 'SELECT * FROM TrafficGroups';
 
-    let selectQuery = await executeQuery(db, query)
+    let selectQuery = await executeQuery(db, query);
 
-    var rows = selectQuery.rows
+    var rows = selectQuery.rows;
 
     for (let i = 0; i < rows.length; i++) {
-      let item = rows.item(i)
-      data.push(item)
+      let item = rows.item(i);
+      data.push(item);
     }
   } catch (error) {
     // console.log(error)
   }
 
-  return data
+  return data;
 }
+
 async function getAllTrafficSigns(db) {
-  var data = []
+  var data = [];
   try {
-    const query = 'SELECT * FROM TrafficSigns'
+    const query = 'SELECT * FROM TrafficSigns';
 
-    let selectQuery = await executeQuery(db, query)
+    let selectQuery = await executeQuery(db, query);
 
-    var rows = selectQuery.rows
+    var rows = selectQuery.rows;
 
     for (let i = 0; i < rows.length; i++) {
-      let item = rows.item(i)
-      data.push(item)
+      let item = rows.item(i);
+      data.push(item);
     }
   } catch (error) {
     // console.log(error)
   }
 
-  return data
+  return data;
 }
 
 async function get50Question(db) {
-  var data = []
+  var data = [];
   try {
-    let query = 'SELECT * FROM Questions ORDER BY id ASC LIMIT 50'
-    let selectQuery = await executeQuery(db, query)
-    var rows = selectQuery.rows
+    let query = 'SELECT * FROM Questions ORDER BY id ASC LIMIT 50';
+    let selectQuery = await executeQuery(db, query);
+    var rows = selectQuery.rows;
     for (let i = 0; i < rows.length; i++) {
-      let item = rows.item(i)
-      data.push(item)
+      let item = rows.item(i);
+      data.push(item);
     }
   } catch (error) {
     // console.log(error)
   }
-  return data
+  return data;
 }
 
 export default {
@@ -585,4 +600,4 @@ export default {
   insertDataExam,
   updateDataExam,
   updateAllDataExam,
-}
+};

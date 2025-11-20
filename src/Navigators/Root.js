@@ -4,23 +4,23 @@
  *
  * You can add other navigation functions that you need and export them
  */
-import * as React from 'react'
-import { CommonActions, StackActions } from '@react-navigation/native'
+import * as React from 'react';
+import {CommonActions, StackActions} from '@react-navigation/native';
 
-export const navigationRef = React.createRef()
+export const navigationRef = React.createRef();
 
 export function navigate(name, params) {
-  navigationRef.current?.navigate(name, params)
+  navigationRef.current?.navigate(name, params);
 }
 
 // export function push() {}
 
 export function back() {
-  navigationRef.current?.goBack()
+  navigationRef.current?.goBack();
 }
 
 export function replace(name, params) {
-  navigationRef.current?.dispatch(StackActions.replace(name, params))
+  navigationRef.current?.dispatch(StackActions.replace(name, params));
 }
 
 export function navigateAndReset(routes = [], index = 0) {
@@ -29,14 +29,14 @@ export function navigateAndReset(routes = [], index = 0) {
       index,
       routes,
     }),
-  )
+  );
 }
 
 export function navigateAndSimpleReset(name, index = 0) {
   navigationRef.current?.dispatch(
     CommonActions.reset({
       index,
-      routes: [{ name }],
+      routes: [{name}],
     }),
-  )
+  );
 }
