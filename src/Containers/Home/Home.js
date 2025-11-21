@@ -24,7 +24,7 @@ import fs from 'react-native-fs';
 import XLSX from 'xlsx';
 import {isAndroid, fnAlert, fnAlertYesNo} from '@/Utils/common-utils';
 import DbService from '../../Utils/DbService';
-import {Config} from '@/Config';
+import Config from '../../Config/index.prod';
 import {setLoading} from '@/Store/Common/Common';
 import {setFcmToken, clearNotificationUnread} from '@/Store/Setting/Setting';
 import {API} from '@/Services/APICommon';

@@ -19,8 +19,7 @@ import HeaderScreen from '../../Components/HeaderScreen'
 import { API } from '@/Services/APICommon'
 import { FlatList } from 'react-native-gesture-handler'
 import i18n from '../../Translations'
-import { Config } from '@/Config'
-
+import Config from '../../Config/index.prod';
 const StudentManagement = () => {
   const dispatch = useDispatch()
   const { t } = useTranslation()

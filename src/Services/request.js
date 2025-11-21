@@ -1,7 +1,7 @@
 import axios from 'axios'
 import handleError from '@/Services/utils/handleError'
-import { Config } from '@/Config'
 import { getToken } from './TokenProvider'
+import  Config  from '@/Config/index.prod'
 
 const instance = axios.create({
   baseURL: Config.BASE_URL,
@@ -9,7 +9,7 @@ const instance = axios.create({
     Accept: '*/*',
     'Content-Type': 'application/json',
   },
-  timeout: 20000,
+  timeout: 1000,
 })
 
 instance.interceptors.request.use(
