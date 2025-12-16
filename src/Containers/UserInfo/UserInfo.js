@@ -19,7 +19,7 @@ import { navigateAndSimpleReset, navigate } from '@/Navigators/Root'
 import { useDispatch, useSelector } from 'react-redux'
 import Icons from 'react-native-vector-icons/MaterialCommunityIcons'
 import UserInfoStyle from './styles/UserInfoStyle'
-import { Config } from '@/Config'
+import Config from '../../Config/index.prod';
 import ChangePassword from './ChangePassword'
 import { setToken } from '@/Services/TokenProvider'
 import { setLoading } from '@/Store/Common/Common'

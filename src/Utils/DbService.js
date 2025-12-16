@@ -1,5 +1,5 @@
 import SQLite from 'react-native-sqlite-storage'
-import { Config } from '@/Config'
+import Config from '@/Config/index.prod';
 import Constant from './Constant'
 
 async function getDBConnection() {
